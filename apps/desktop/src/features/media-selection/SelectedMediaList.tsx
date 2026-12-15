@@ -1,4 +1,7 @@
-import { formatFileSize, type MediaItem } from './useMediaSelection'
+import { formatFileSize } from './useMediaSelection'
+import { PhotoDurationControl } from './PhotoDurationControl'
+import { TransitionControl } from './TransitionControl'
+import type { MediaItem, TransitionType } from './timeline'
 import { VideoTrimControls } from './VideoTrimControls'
 
 type SelectedMediaListProps = {
@@ -9,10 +12,15 @@ type SelectedMediaListProps = {
   onDurationError: (id: number) => void
   onTrimStart: (id: number, value: number) => void
   onTrimEnd: (id: number, value: number) => void
+  onPhotoDurationChange: (id: number, duration: number) => void
+  onTransitionChange: (id: number, transition: TransitionType) => void
+  selectedItemId: number | null
+  onSelectItem: (id: number) => void
 }
 
 type MediaItemRowProps = {
   item: MediaItem
+  previousItem: MediaItem | null
   index: number
   isLast: boolean
   onMove: SelectedMediaListProps['onMove']
@@ -21,10 +29,15 @@ type MediaItemRowProps = {
   onDurationError: SelectedMediaListProps['onDurationError']
   onTrimStart: SelectedMediaListProps['onTrimStart']
   onTrimEnd: SelectedMediaListProps['onTrimEnd']
+  onPhotoDurationChange: SelectedMediaListProps['onPhotoDurationChange']
+  onTransitionChange: SelectedMediaListProps['onTransitionChange']
+  isSelected: boolean
+  onSelectItem: SelectedMediaListProps['onSelectItem']
 }
 
 function MediaItemRow({
   item,
+  previousItem,
   index,
   isLast,
   onMove,
@@ -33,9 +46,13 @@ function MediaItemRow({
   onDurationError,
   onTrimStart,
   onTrimEnd,
+  onPhotoDurationChange,
+  onTransitionChange,
+  isSelected,
+  onSelectItem,
 }: MediaItemRowProps) {
   return (
-    <li className="media-item">
+    <li className={`media-item${isSelected ? ' is-selected' : ''}`} aria-current={isSelected}>
       <span className="media-order" aria-label={`Position ${index + 1}`}>
         {String(index + 1).padStart(2, '0')}
       </span>
@@ -54,14 +71,31 @@ function MediaItemRow({
         )}
       </div>
       <div className="media-details">
-        <span className="media-name" title={item.file.name}>
+        <button
+          className="media-name"
+          type="button"
+          title={item.file.name}
+          aria-pressed={isSelected}
+          onClick={() => onSelectItem(item.id)}
+        >
           {item.file.name}
-        </span>
+        </button>
         <span className="media-description">
-          {item.kind === 'video' ? 'Video' : 'Photo'} · {formatFileSize(item.file.size)}
+          {item.kind === 'video' ? 'Video' : `Photo · ${item.photoDuration.toFixed(1)} s`} ·{' '}
+          {formatFileSize(item.file.size)}
         </span>
+        {item.kind === 'photo' && (
+          <PhotoDurationControl item={item} onChange={onPhotoDurationChange} />
+        )}
         {item.kind === 'video' && (
           <VideoTrimControls item={item} onTrimStart={onTrimStart} onTrimEnd={onTrimEnd} />
+        )}
+        {previousItem && (
+          <TransitionControl
+            item={item}
+            previousItem={previousItem}
+            onChange={onTransitionChange}
+          />
         )}
       </div>
       <div className="media-actions">
@@ -104,6 +138,10 @@ export function SelectedMediaList({
   onDurationError,
   onTrimStart,
   onTrimEnd,
+  onPhotoDurationChange,
+  onTransitionChange,
+  selectedItemId,
+  onSelectItem,
 }: SelectedMediaListProps) {
   return (
     <ol className="media-list" aria-label="Selected media in edit order">
@@ -111,6 +149,7 @@ export function SelectedMediaList({
         <MediaItemRow
           key={item.id}
           item={item}
+          previousItem={items[index - 1] ?? null}
           index={index}
           isLast={index === items.length - 1}
           onMove={onMove}
@@ -119,6 +158,10 @@ export function SelectedMediaList({
           onDurationError={onDurationError}
           onTrimStart={onTrimStart}
           onTrimEnd={onTrimEnd}
+          onPhotoDurationChange={onPhotoDurationChange}
+          onTransitionChange={onTransitionChange}
+          isSelected={selectedItemId === item.id}
+          onSelectItem={onSelectItem}
         />
       ))}
     </ol>

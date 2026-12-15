@@ -1,5 +1,5 @@
 import { SelectedMediaList } from './SelectedMediaList'
-import type { MediaItem } from './useMediaSelection'
+import type { MediaItem, TransitionType } from './timeline'
 
 type MediaSelectionProps = {
   items: MediaItem[]
@@ -10,6 +10,10 @@ type MediaSelectionProps = {
   onDurationError: (id: number) => void
   onTrimStart: (id: number, value: number) => void
   onTrimEnd: (id: number, value: number) => void
+  onTransitionChange: (id: number, transition: TransitionType) => void
+  selectedItemId: number | null
+  onSelectItem: (id: number) => void
+  onPhotoDurationChange: (id: number, duration: number) => void
 }
 
 function EmptyMediaState() {
@@ -32,6 +36,10 @@ export function MediaSelection({
   onDurationError,
   onTrimStart,
   onTrimEnd,
+  onTransitionChange,
+  selectedItemId,
+  onSelectItem,
+  onPhotoDurationChange,
 }: MediaSelectionProps) {
   return (
     <section className="media-section" aria-labelledby="media-heading">
@@ -60,6 +68,10 @@ export function MediaSelection({
           onDurationError={onDurationError}
           onTrimStart={onTrimStart}
           onTrimEnd={onTrimEnd}
+          onPhotoDurationChange={onPhotoDurationChange}
+          onTransitionChange={onTransitionChange}
+          selectedItemId={selectedItemId}
+          onSelectItem={onSelectItem}
         />
       )}
     </section>

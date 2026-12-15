@@ -4,7 +4,7 @@ A local-first desktop application for turning selected photos and video clips in
 
 ## Status
 
-The desktop workspace supports selecting local photos and videos, reordering them, removing them from the current edit, and setting in/out points for video clips. Selections and trim points are session-only; project persistence, transitions, analysis, enhancement, and export are not implemented yet.
+The desktop workspace supports selecting local photos and videos, reordering and removing them, setting video in/out points, adjusting each photo's display duration, choosing cuts or 0.5-second crossfades, and previewing the full edit locally. Photos start at 3 seconds and can be adjusted individually. Videos up to 512 MB unsupported by the WebView can be converted into temporary local previews with system FFmpeg; this requires an FFmpeg build with `libx264` and does not modify the source. Edit choices are session-only; project persistence, analysis, enhancement, and export are not implemented yet.
 
 ## Tech stack
 
@@ -23,6 +23,8 @@ The desktop workspace supports selecting local photos and videos, reordering the
 - Python 3.12+
 
 See the [contribution guide](CONTRIBUTING.md) for setup and checks.
+
+To preview video formats not supported by the desktop WebView, install system FFmpeg with H.264 (`libx264`) encoding support. On macOS, `brew install ffmpeg` is one option.
 
 ## Privacy direction
 

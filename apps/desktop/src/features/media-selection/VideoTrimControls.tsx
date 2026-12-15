@@ -1,4 +1,4 @@
-import type { MediaItem } from './useMediaSelection'
+import type { MediaItem } from './timeline'
 
 type VideoTrimControlsProps = {
   item: MediaItem

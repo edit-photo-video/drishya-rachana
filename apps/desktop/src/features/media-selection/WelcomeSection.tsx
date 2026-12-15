@@ -22,6 +22,18 @@ export function WelcomeSection({ onChooseMedia }: WelcomeSectionProps) {
         Selections last for this workspace session. Your originals stay on this device and are never
         modified.
       </p>
+      <p className="format-note">
+        <strong>Supported files</strong>
+        <span>
+          Photos: JPG/JPEG, PNG, GIF, WebP, BMP, AVIF, and SVG. HEIC/HEIF previews may not be
+          available in every browser.
+        </span>
+        <span>
+          Video: MP4 (H.264/AAC) and WebM (VP8/VP9) preview directly in most browsers. Other videos
+          up to 512 MB can be converted locally in the desktop app when FFmpeg with H.264 support is
+          installed.
+        </span>
+      </p>
     </section>
   )
 }

@@ -19,6 +19,8 @@ flowchart LR
 
 All processing is intended to run on the user's computer. Original media remains unchanged; projects store source references and versioned edit decisions. Instagram reference links are not scraped or used to download other users' content.
 
+The desktop preview may use a temporary, low-resolution H.264 copy in the app cache when the WebView cannot decode a selected video. This conversion runs through an installed FFmpeg executable and never overwrites the original.
+
 ## Component responsibilities
 
 - `apps/desktop/src`: interface and presentation state.
