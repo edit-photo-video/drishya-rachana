@@ -6,6 +6,10 @@ type MediaSelectionProps = {
   error: string
   onMove: (id: number, direction: -1 | 1) => void
   onRemove: (item: MediaItem) => void
+  onDurationLoaded: (id: number, duration: number) => void
+  onDurationError: (id: number) => void
+  onTrimStart: (id: number, value: number) => void
+  onTrimEnd: (id: number, value: number) => void
 }
 
 function EmptyMediaState() {
@@ -19,7 +23,16 @@ function EmptyMediaState() {
   )
 }
 
-export function MediaSelection({ items, error, onMove, onRemove }: MediaSelectionProps) {
+export function MediaSelection({
+  items,
+  error,
+  onMove,
+  onRemove,
+  onDurationLoaded,
+  onDurationError,
+  onTrimStart,
+  onTrimEnd,
+}: MediaSelectionProps) {
   return (
     <section className="media-section" aria-labelledby="media-heading">
       <div className="media-section-heading">
@@ -39,7 +52,15 @@ export function MediaSelection({ items, error, onMove, onRemove }: MediaSelectio
       {items.length === 0 ? (
         <EmptyMediaState />
       ) : (
-        <SelectedMediaList items={items} onMove={onMove} onRemove={onRemove} />
+        <SelectedMediaList
+          items={items}
+          onMove={onMove}
+          onRemove={onRemove}
+          onDurationLoaded={onDurationLoaded}
+          onDurationError={onDurationError}
+          onTrimStart={onTrimStart}
+          onTrimEnd={onTrimEnd}
+        />
       )}
     </section>
   )

@@ -4,7 +4,7 @@ A local-first desktop application for turning selected photos and video clips in
 
 ## Status
 
-The desktop workspace supports selecting local photos and videos, reordering them, and removing them from the current edit. Selections are session-only; project persistence, trimming, transitions, analysis, enhancement, and export are not implemented yet.
+The desktop workspace supports selecting local photos and videos, reordering them, removing them from the current edit, and setting in/out points for video clips. Selections and trim points are session-only; project persistence, transitions, analysis, enhancement, and export are not implemented yet.
 
 ## Tech stack
 

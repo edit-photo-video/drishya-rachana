@@ -43,6 +43,24 @@ describe('App', () => {
     expect(screen.getByRole('button', { name: 'Move sunset.jpg up' })).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Move clip.mp4 down' })).toBeDisabled()
 
+    const videoPreview = mediaList.querySelector('video')
+    if (!videoPreview) throw new Error('Expected a video preview')
+    Object.defineProperty(videoPreview, 'duration', { configurable: true, value: 12 })
+    fireEvent.loadedMetadata(videoPreview)
+
+    const trimStart = screen.getByRole('spinbutton', { name: 'Trim start for clip.mp4' })
+    const trimEnd = screen.getByRole('spinbutton', { name: 'Trim end for clip.mp4' })
+    fireEvent.change(trimStart, { target: { value: '2.5' } })
+    fireEvent.change(trimEnd, { target: { value: '8.5' } })
+    expect(trimStart).toHaveValue(2.5)
+    expect(trimEnd).toHaveValue(8.5)
+    expect(screen.getByText('Selected 6.00 s of 12.00 s')).toBeInTheDocument()
+
+    fireEvent.change(trimStart, { target: { value: '10' } })
+    expect(trimStart).toHaveValue(8.49)
+    fireEvent.change(trimEnd, { target: { value: '0' } })
+    expect(trimEnd).toHaveValue(8.5)
+
     fireEvent.click(screen.getByRole('button', { name: 'Move clip.mp4 up' }))
     const reorderedItems = within(mediaList).getAllByRole('listitem')
     expect(reorderedItems[0]).toHaveTextContent('clip.mp4')

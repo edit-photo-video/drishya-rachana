@@ -7,7 +7,13 @@ export type MediaItem = {
   file: File
   kind: MediaKind
   previewUrl: string
+  duration: number | null
+  trimStart: number
+  trimEnd: number | null
+  durationError: boolean
 }
+
+const MIN_TRIM_DURATION = 0.01
 
 export function formatFileSize(size: number) {
   if (size < 1024) return `${size} B`
@@ -52,6 +58,10 @@ export function useMediaSelection() {
         file,
         kind,
         previewUrl,
+        duration: null,
+        trimStart: 0,
+        trimEnd: null,
+        durationError: false,
       }
     })
 
@@ -89,5 +99,62 @@ export function useMediaSelection() {
     setMediaItems((currentItems) => currentItems.filter(({ id }) => id !== item.id))
   }
 
-  return { mediaItems, selectionError, handleMediaSelection, moveMediaItem, removeMediaItem }
+  function setVideoDuration(id: number, duration: number) {
+    if (!Number.isFinite(duration) || duration <= 0) {
+      setVideoDurationError(id)
+      return
+    }
+
+    setMediaItems((currentItems) =>
+      currentItems.map((item) =>
+        item.id === id ? { ...item, duration, trimEnd: duration, durationError: false } : item,
+      ),
+    )
+  }
+
+  function setVideoDurationError(id: number) {
+    setMediaItems((currentItems) =>
+      currentItems.map((item) => (item.id === id ? { ...item, durationError: true } : item)),
+    )
+  }
+
+  function updateTrimStart(id: number, value: number) {
+    if (!Number.isFinite(value)) return
+
+    setMediaItems((currentItems) =>
+      currentItems.map((item) => {
+        if (item.id !== id || item.duration === null || item.trimEnd === null) return item
+
+        const minimumDuration = Math.min(MIN_TRIM_DURATION, item.duration)
+        const latestStart = Math.max(0, item.trimEnd - minimumDuration)
+        return { ...item, trimStart: Math.min(Math.max(value, 0), latestStart) }
+      }),
+    )
+  }
+
+  function updateTrimEnd(id: number, value: number) {
+    if (!Number.isFinite(value)) return
+
+    setMediaItems((currentItems) =>
+      currentItems.map((item) => {
+        if (item.id !== id || item.duration === null) return item
+
+        const minimumDuration = Math.min(MIN_TRIM_DURATION, item.duration)
+        const earliestEnd = Math.min(item.duration, item.trimStart + minimumDuration)
+        return { ...item, trimEnd: Math.max(earliestEnd, Math.min(value, item.duration)) }
+      }),
+    )
+  }
+
+  return {
+    mediaItems,
+    selectionError,
+    handleMediaSelection,
+    moveMediaItem,
+    removeMediaItem,
+    setVideoDuration,
+    setVideoDurationError,
+    updateTrimStart,
+    updateTrimEnd,
+  }
 }

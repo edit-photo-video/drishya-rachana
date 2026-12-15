@@ -5,8 +5,17 @@ import { useMediaSelection } from './useMediaSelection'
 
 export function MediaWorkspace() {
   const fileInputRef = useRef<HTMLInputElement>(null)
-  const { mediaItems, selectionError, handleMediaSelection, moveMediaItem, removeMediaItem } =
-    useMediaSelection()
+  const {
+    mediaItems,
+    selectionError,
+    handleMediaSelection,
+    moveMediaItem,
+    removeMediaItem,
+    setVideoDuration,
+    setVideoDurationError,
+    updateTrimStart,
+    updateTrimEnd,
+  } = useMediaSelection()
 
   return (
     <>
@@ -25,6 +34,10 @@ export function MediaWorkspace() {
         error={selectionError}
         onMove={moveMediaItem}
         onRemove={removeMediaItem}
+        onDurationLoaded={setVideoDuration}
+        onDurationError={setVideoDurationError}
+        onTrimStart={updateTrimStart}
+        onTrimEnd={updateTrimEnd}
       />
     </>
   )
