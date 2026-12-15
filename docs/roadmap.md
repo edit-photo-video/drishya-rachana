@@ -3,7 +3,7 @@
 Deliver the application in small, testable phases:
 
 1. Establish the repository, toolchains, project contract, CI, and local desktop shell.
-2. Implement manual asset selection, ordering/trimming, basic transitions, and local video export.
+2. Implement manual asset selection, ordering/trimming, basic transitions, and local video export. Local media selection and ordering are available in the workspace; persistence, trimming, transitions, and export remain.
 3. Add whole-source scene analysis and user-reviewed candidate clips.
 4. Add reversible photo/video enhancement and reference-guided styling.
 5. Harden accessibility, error handling, performance, project migration, privacy, and platform packaging.

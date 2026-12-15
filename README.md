@@ -4,7 +4,7 @@ A local-first desktop application for turning selected photos and video clips in
 
 ## Status
 
-This repository contains the initial project foundation. Media import, editing, analysis, enhancement, and export features are not implemented yet.
+The desktop workspace supports selecting local photos and videos, reordering them, and removing them from the current edit. Selections are session-only; project persistence, trimming, transitions, analysis, enhancement, and export are not implemented yet.
 
 ## Tech stack
 

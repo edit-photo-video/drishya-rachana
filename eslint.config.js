@@ -22,5 +22,12 @@ export default tseslint.config(
       'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
     },
   },
+  {
+    files: ['apps/desktop/src/**/*.tsx'],
+    ignores: ['apps/desktop/src/**/*.test.tsx'],
+    rules: {
+      'max-lines-per-function': ['error', { max: 180, skipBlankLines: true, skipComments: true }],
+    },
+  },
   eslintConfigPrettier,
 )
