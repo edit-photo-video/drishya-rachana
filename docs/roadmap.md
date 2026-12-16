@@ -1,11 +1,33 @@
 # Roadmap
 
-Deliver the application in small, testable phases:
+Deliver the application in small, testable phases. The detailed product goals,
+KPIs, UI target, module responsibilities, and acceptance criteria are in
+[Product Requirements](./product-requirements.md).
 
-1. Establish the repository, toolchains, project contract, CI, and local desktop shell.
-2. Implement manual asset selection, ordering/trimming, basic transitions, and local video export. Local media selection, ordering, session-only video trims, adjustable photo durations, cut/crossfade choices, and full-edit preview are available; project persistence and export remain.
-3. Add whole-source scene analysis and user-reviewed candidate clips.
-4. Add reversible photo/video enhancement and reference-guided styling.
-5. Harden accessibility, error handling, performance, project migration, privacy, and platform packaging.
+1. **Current prototype:** Local media selection, ordering, video trims,
+   adjustable photo durations, photo controls, video preview filters,
+   cut/crossfade/fade/wipe/slide/zoom transitions, full-edit preview, and
+   in-place local photo-batch enhancement with ZIP download are available.
+   Video filters are preview-only. Unsupported video preview conversion is
+   local and requires system FFmpeg in the desktop app.
+2. **First saved reel:** Add a versioned, persistent edit recipe and reliable
+   local export with progress, cancellation, validation, and error recovery.
+3. **Responsive editor:** Build the target canvas and multi-track timeline,
+   preserving desktop keyboard/pointer workflows and adding touch controls.
+4. **Batch enhancement (in progress):** Complete the photo workflow with
+   native destination selection and clearer failed-item management, then add
+   one-click standalone video enhancement and export. Keep these outputs
+   separate from reel creation.
+5. **Auto-Magic MVP:** Propose clip order, vertical crops, and reversible basic
+   color adjustments; measure the draft-generation target against a published
+   benchmark set.
+6. **Advanced polish:** Add local beat synchronization, optional user-controlled
+   beauty effects, filters, captions, and opt-in local KPI counters.
+7. **Hardening:** Complete accessibility, performance, project migration,
+   privacy, and platform packaging checks.
 
-Instagram, Facebook, and WhatsApp publishing and post analytics are out of scope until a separate design and approval phase.
+The 10-second goal applies to a benchmarked first draft after media selection,
+not arbitrary media import or final rendering. The under-90-second TTFE target
+requires an agreed benchmark device and media set. Social publishing, post
+analytics, cloud processing, and default telemetry remain out of scope pending
+separate design and approval.

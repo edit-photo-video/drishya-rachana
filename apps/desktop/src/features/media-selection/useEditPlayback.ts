@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
-  canCrossfade,
-  CROSSFADE_DURATION_SECONDS,
+  canTransition,
+  TRANSITION_DURATION_SECONDS,
   getMediaDuration,
   type MediaItem,
 } from './timeline'
@@ -60,9 +60,8 @@ export function useEditPlayback(
       return
     }
 
-    const shouldCrossfade =
-      nextItem.transitionBefore === 'crossfade' && canCrossfade(item, nextItem)
-    setOutgoingItemId(shouldCrossfade ? item.id : null)
+    const shouldTransition = nextItem.transitionBefore !== 'cut' && canTransition(item, nextItem)
+    setOutgoingItemId(shouldTransition ? item.id : null)
     updateTransitionProgress(0)
     updateElapsed(0)
     setPlaybackError('')
@@ -93,9 +92,10 @@ export function useEditPlayback(
     if (!isPlaying || !currentItem || currentItem.kind !== 'photo') return
 
     const nextItem = items[currentIndex + 1]
-    const shouldCrossfade =
-      nextItem?.transitionBefore === 'crossfade' && canCrossfade(currentItem, nextItem)
-    const advanceAt = currentItem.photoDuration - (shouldCrossfade ? CROSSFADE_DURATION_SECONDS : 0)
+    const shouldTransition =
+      nextItem && nextItem.transitionBefore !== 'cut' && canTransition(currentItem, nextItem)
+    const advanceAt =
+      currentItem.photoDuration - (shouldTransition ? TRANSITION_DURATION_SECONDS : 0)
     const timer = window.setInterval(() => {
       const nextElapsed = Math.min(currentItem.photoDuration, elapsedRef.current + 0.1)
       updateElapsed(nextElapsed)
@@ -109,11 +109,11 @@ export function useEditPlayback(
     if (!isPlaying || outgoingItemId === null) return
 
     const startTime =
-      performance.now() - transitionProgressRef.current * CROSSFADE_DURATION_SECONDS * 1000
+      performance.now() - transitionProgressRef.current * TRANSITION_DURATION_SECONDS * 1000
     const timer = window.setInterval(() => {
       const progress = Math.min(
         1,
-        (performance.now() - startTime) / (CROSSFADE_DURATION_SECONDS * 1000),
+        (performance.now() - startTime) / (TRANSITION_DURATION_SECONDS * 1000),
       )
       updateTransitionProgress(progress)
 
@@ -203,9 +203,9 @@ export function useEditPlayback(
       const position = Math.min(duration, Math.max(0, video.currentTime - item.trimStart))
       updateElapsed(position)
       const nextItem = items[currentIndex + 1]
-      const shouldCrossfade =
-        nextItem?.transitionBefore === 'crossfade' && canCrossfade(item, nextItem)
-      const advanceAt = duration - (shouldCrossfade ? CROSSFADE_DURATION_SECONDS : 0)
+      const shouldTransition =
+        nextItem && nextItem.transitionBefore !== 'cut' && canTransition(item, nextItem)
+      const advanceAt = duration - (shouldTransition ? TRANSITION_DURATION_SECONDS : 0)
 
       if (isPlaying && position >= advanceAt) advancePlayback()
     },

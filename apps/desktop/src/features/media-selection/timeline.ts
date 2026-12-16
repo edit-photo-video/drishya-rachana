@@ -1,8 +1,9 @@
 export const DEFAULT_PHOTO_DURATION_SECONDS = 3
 export const CROSSFADE_DURATION_SECONDS = 0.5
+export const TRANSITION_DURATION_SECONDS = CROSSFADE_DURATION_SECONDS
 
 export type MediaKind = 'photo' | 'video'
-export type TransitionType = 'cut' | 'crossfade'
+export type TransitionType = 'cut' | 'crossfade' | 'fade-black' | 'wipe' | 'slide' | 'zoom'
 export type VideoPreviewStatus = 'native' | 'converting' | 'converted' | 'failed'
 
 export type MediaItem = {
@@ -27,10 +28,10 @@ export function getMediaDuration(item: MediaItem) {
   return Math.max(0, item.trimEnd - item.trimStart)
 }
 
-export function canCrossfade(previous: MediaItem, next: MediaItem) {
+export function canTransition(previous: MediaItem, next: MediaItem) {
   const previousDuration = getMediaDuration(previous)
   const nextDuration = getMediaDuration(next)
-  const minimumDuration = CROSSFADE_DURATION_SECONDS * 2
+  const minimumDuration = TRANSITION_DURATION_SECONDS * 2
 
   return (
     previousDuration !== null &&
@@ -40,6 +41,8 @@ export function canCrossfade(previous: MediaItem, next: MediaItem) {
   )
 }
 
+export const canCrossfade = canTransition
+
 export function normalizeTransitions(items: MediaItem[]) {
   return items.map((item, index) => {
     const previous = items[index - 1]
@@ -48,7 +51,7 @@ export function normalizeTransitions(items: MediaItem[]) {
       return { ...item, transitionBefore: 'cut' as const }
     }
 
-    if (previous && item.transitionBefore === 'crossfade' && !canCrossfade(previous, item)) {
+    if (previous && item.transitionBefore !== 'cut' && !canTransition(previous, item)) {
       return { ...item, transitionBefore: 'cut' as const }
     }
 
@@ -62,8 +65,8 @@ export function getTimelineDuration(items: MediaItem[]) {
 
   const totalDuration = durations.reduce<number>((total, duration) => total + (duration ?? 0), 0)
   const transitionsDuration =
-    items.filter((item, index) => index > 0 && item.transitionBefore === 'crossfade').length *
-    CROSSFADE_DURATION_SECONDS
+    items.filter((item, index) => index > 0 && item.transitionBefore !== 'cut').length *
+    TRANSITION_DURATION_SECONDS
 
   return Math.max(0, totalDuration - transitionsDuration)
 }

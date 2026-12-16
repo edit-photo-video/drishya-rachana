@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ChangeEvent } from 'react'
 import {
-  canCrossfade,
+  canTransition,
   DEFAULT_PHOTO_DURATION_SECONDS,
   getTimelineDuration,
   normalizeTransitions,
@@ -290,10 +290,7 @@ export function useMediaSelection() {
       const previous = currentItems[index - 1]
       const current = currentItems[index]
 
-      if (
-        !current ||
-        (transition === 'crossfade' && (!previous || !canCrossfade(previous, current)))
-      ) {
+      if (!current || (transition !== 'cut' && (!previous || !canTransition(previous, current)))) {
         return currentItems
       }
 

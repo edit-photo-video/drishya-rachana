@@ -1,26 +1,62 @@
+import type { CSSProperties } from 'react'
+import { Icon } from '../../components/Icon'
 import { PreviewMediaLayer } from './PreviewMediaLayer'
-import { TimelineStrip } from './TimelineStrip'
 import type { EditPlayback } from './useEditPlayback'
-import { formatDuration, getMediaDuration, type MediaItem } from './timeline'
+import { formatDuration, getMediaDuration, type MediaItem, type TransitionType } from './timeline'
 
 type EditPreviewProps = {
   items: MediaItem[]
-  selectedItemId: number | null
   timelineDuration: number | null
   playback: EditPlayback
   onPrepareVideoPreview: (id: number) => void
+  filtersByItemId: Record<number, string>
+}
+
+function getTransitionStyle(
+  transition: TransitionType,
+  progress: number,
+  isOutgoing: boolean,
+): CSSProperties {
+  if (transition === 'crossfade') {
+    return { opacity: isOutgoing ? 1 - progress : progress, zIndex: isOutgoing ? 1 : 2 }
+  }
+  if (transition === 'fade-black') {
+    const opacity = isOutgoing ? Math.max(0, 1 - progress * 2) : Math.max(0, (progress - 0.5) * 2)
+    return { opacity, zIndex: isOutgoing ? 1 : 2 }
+  }
+  if (transition === 'wipe') {
+    return isOutgoing
+      ? { opacity: 1, zIndex: 1 }
+      : { opacity: 1, zIndex: 2, clipPath: `inset(0 ${100 - progress * 100}% 0 0)` }
+  }
+  if (transition === 'slide') {
+    const offset = isOutgoing ? -progress * 100 : (1 - progress) * 100
+    return { opacity: 1, zIndex: isOutgoing ? 1 : 2, transform: `translateX(${offset}%)` }
+  }
+  if (transition === 'zoom') {
+    const scale = isOutgoing ? 1 + progress * 0.12 : 1.12 - progress * 0.12
+    return {
+      opacity: isOutgoing ? 1 - progress : progress,
+      zIndex: isOutgoing ? 1 : 2,
+      transform: `scale(${scale})`,
+    }
+  }
+  return { opacity: 1, zIndex: isOutgoing ? 1 : 2 }
 }
 
 export function EditPreview({
   items,
-  selectedItemId,
   timelineDuration,
   playback,
   onPrepareVideoPreview,
+  filtersByItemId,
 }: EditPreviewProps) {
   const item = playback.currentItem
   const duration = item ? getMediaDuration(item) : null
   const outgoing = playback.outgoingItem
+  const transition = outgoing && item ? item.transitionBefore : 'cut'
+  const outgoingStyle = getTransitionStyle(transition, playback.transitionProgress, true)
+  const currentStyle = getTransitionStyle(transition, playback.transitionProgress, false)
 
   return (
     <section className="edit-preview" aria-label="Edit preview">
@@ -42,7 +78,9 @@ export function EditPreview({
               <PreviewMediaLayer
                 key={outgoing.id}
                 item={outgoing}
-                opacity={1 - playback.transitionProgress}
+                style={outgoingStyle}
+                audioVolume={1 - playback.transitionProgress}
+                filter={filtersByItemId[outgoing.id] ?? 'none'}
                 isOutgoing
                 isPlaying={playback.isPlaying}
                 registerVideoElement={playback.registerVideoElement}
@@ -56,7 +94,9 @@ export function EditPreview({
             <PreviewMediaLayer
               key={item.id}
               item={item}
-              opacity={outgoing ? playback.transitionProgress : 1}
+              style={outgoing ? currentStyle : { opacity: 1, zIndex: 2 }}
+              audioVolume={outgoing ? playback.transitionProgress : 1}
+              filter={filtersByItemId[item.id] ?? 'none'}
               isOutgoing={false}
               isPlaying={playback.isPlaying}
               registerVideoElement={playback.registerVideoElement}
@@ -85,10 +125,12 @@ export function EditPreview({
           <button
             className="preview-play"
             type="button"
+            aria-label={playback.isPlaying ? 'Pause edit' : 'Play edit'}
             disabled={!item}
             onClick={playback.togglePlayback}
           >
-            {playback.isPlaying ? 'Pause edit' : 'Play edit'}
+            <Icon name={playback.isPlaying ? 'pause' : 'play'} />
+            {playback.isPlaying ? 'Pause' : 'Play'}
           </button>
           <button
             className="preview-step"
@@ -121,14 +163,6 @@ export function EditPreview({
           {playback.playbackError}
         </p>
       )}
-      <TimelineStrip
-        items={items}
-        selectedItemId={selectedItemId}
-        onSelectItem={playback.selectItem}
-      />
-      <p className="preview-note">
-        Play the full edit in order. Crossfades blend the adjacent clips.
-      </p>
     </section>
   )
 }

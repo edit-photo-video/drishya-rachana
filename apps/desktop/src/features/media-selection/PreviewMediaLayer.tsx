@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import type { CSSProperties } from 'react'
 import type { MediaItem } from './timeline'
 
 type PreviewMediaLayerProps = {
   item: MediaItem
-  opacity: number
+  style: CSSProperties
+  audioVolume: number
+  filter: string
   isOutgoing: boolean
   isPlaying: boolean
   registerVideoElement: (id: number, element: HTMLVideoElement | null) => void
@@ -16,7 +19,9 @@ type PreviewMediaLayerProps = {
 
 export function PreviewMediaLayer({
   item,
-  opacity,
+  style,
+  audioVolume,
+  filter,
   isOutgoing,
   isPlaying,
   registerVideoElement,
@@ -75,13 +80,13 @@ export function PreviewMediaLayer({
   ])
 
   useEffect(() => {
-    if (videoRef.current) videoRef.current.volume = opacity
-  }, [opacity])
+    if (videoRef.current) videoRef.current.volume = audioVolume
+  }, [audioVolume])
 
   return (
     <div
       className={`preview-layer${isOutgoing ? ' preview-layer-outgoing' : ''}`}
-      style={{ opacity, zIndex: isOutgoing ? 1 : 2 }}
+      style={style}
       aria-hidden={isOutgoing}
     >
       {item.kind === 'video' && item.previewStatus === 'converting' ? (
@@ -106,6 +111,7 @@ export function PreviewMediaLayer({
           playsInline
           preload="metadata"
           aria-label={`Preview ${item.file.name}`}
+          style={{ filter }}
           onLoadedMetadata={() => onVideoLoaded(item.id)}
           onTimeUpdate={() => onVideoTimeUpdate(item.id)}
           onError={() => onVideoError(item.id)}
@@ -121,6 +127,7 @@ export function PreviewMediaLayer({
         <img
           src={item.previewUrl}
           alt={`Preview ${item.file.name}`}
+          style={{ filter }}
           onError={() => setImageError(true)}
         />
       )}

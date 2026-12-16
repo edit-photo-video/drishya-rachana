@@ -25,6 +25,7 @@ The desktop preview may use a temporary, low-resolution H.264 copy in the app ca
 
 - `apps/desktop/src`: interface and presentation state.
 - `apps/desktop/src-tauri`: validated commands, local persistence, job lifecycle, and process orchestration.
+- `apps/desktop/src/features/media-selection/photoEnhancer.ts`: local browser-canvas photo processing; `photoArchive.ts` packages completed copies for one ZIP download. Per-clip adjustment settings drive both the timeline/preview filters and batch exports. These states remain in memory and keyed to the selected media item; originals are not replaced or uploaded.
 - `workers/media-analysis`: deterministic media inspection and candidate analysis; no network upload.
 - `packages/edit-contract`: versioned interchange schema for saved project/edit decisions.
 - `configs`: typed defaults and configuration, not feature/business logic.

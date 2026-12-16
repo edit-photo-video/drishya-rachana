@@ -4,7 +4,7 @@ A local-first desktop application for turning selected photos and video clips in
 
 ## Status
 
-The desktop workspace supports selecting local photos and videos, reordering and removing them, setting video in/out points, adjusting each photo's display duration, choosing cuts or 0.5-second crossfades, and previewing the full edit locally. Photos start at 3 seconds and can be adjusted individually. Videos up to 512 MB unsupported by the WebView can be converted into temporary local previews with system FFmpeg; this requires an FFmpeg build with `libx264` and does not modify the source. Edit choices are session-only; project persistence, analysis, enhancement, and export are not implemented yet.
+The desktop workspace has a compact editor with a horizontal photo/video timeline, per-clip transitions, a centered responsive preview, photo auto-enhance and adjustment controls, and preview filters for videos. Photo adjustments stay attached to their timeline clips; batch enhancement updates those same previews and exports successful copies together as a ZIP without changing originals. Video filters are currently preview-only. Photos start at 3 seconds and can be adjusted individually. Videos up to 512 MB unsupported by the WebView can be converted into temporary local previews with system FFmpeg; this requires an FFmpeg build with `libx264` and does not modify the source. Edit choices are session-only; project persistence, standalone video batch enhancement/export, Auto-Magic analysis, and reel export are not implemented yet.
 
 ## Tech stack
 
@@ -33,6 +33,7 @@ The application is designed for local processing. Do not add media uploads, anal
 ## Project documentation
 
 - [Architecture](docs/architecture.md)
+- [Product requirements](docs/product-requirements.md)
 - [Development plan](docs/roadmap.md)
 - [Security policy](SECURITY.md)
 
